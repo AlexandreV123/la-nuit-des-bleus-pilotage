@@ -280,7 +280,16 @@ async function ecranListe() {
     ladders.length ? sectionClassements(ladders) : null,
     el("section", { class: "section" }, el("h2", { texte: "Les nuits" }),
       el("div", { class: "liste" },
-        cartes.length ? cartes : el("p", { class: "aide", texte: "Aucune nuit publiée pour l'instant." }))));
+        cartes.length ? cartes : el("p", { class: "aide", texte: "Aucune nuit publiée pour l'instant." }))),
+    sectionFondRepost());
+}
+
+/* Le fond de story pour repartager le post d'un autre compte, aux couleurs de nos contenus. */
+function sectionFondRepost() {
+  return el("section", { class: "section" }, el("h2", { texte: "Fond de repost" }),
+    el("p", { class: "aide", texte: "Partage le post en story, ajoute l'autocollant « Photo » avec ce fond, agrandis-le plein écran, puis touche le post pour le repasser devant." }),
+    el("img", { src: "fonds/fond_repost.png", alt: "Fond de repost", style: "width:120px;border-radius:10px;display:block;margin:8px 0" }),
+    el("a", { class: "btn", href: "fonds/fond_repost.png", download: "fond_repost_lanuitdesbleus.png" }, "Enregistrer le fond"));
 }
 
 /* --- une nuit ---
