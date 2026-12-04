@@ -2215,7 +2215,7 @@ function formulaireAjout(index, recharger) {
     } catch (x) { if (x.message !== "401") toast(`Envoi interrompu : ${x.message}`); }
     finally { bouton.disabled = false; bouton.textContent = "Tout envoyer"; }
   });
-  return el("details", { class: "plus", open: true }, el("summary", { texte: "Envoyer des photos" }),
+  const formulaire = el("details", { class: "plus", open: true }, el("summary", { texte: "Envoyer des photos" }),
     el("div", { class: "m-bloc" },
       el("p", { class: "aide", texte: "Choisis un joueur, puis une ou plusieurs photos de ta galerie, telles quelles ; ajoute d'autres joueurs si tu veux. Tout part en une fois : détourage, cadrage, et les photos entrent directement dans la rotation." }),
       champMvt("Crédit (pour toutes les photos)", saisie("text", reglage.credit, { placeholder: "Ex. : Nathaniel S. Butler / NBAE via Getty Images" }, (v) => (reglage.credit = v))),
@@ -2228,6 +2228,13 @@ function formulaireAjout(index, recharger) {
           el("p", { class: "aide", texte: "Une page Wikimedia Commons apporte elle-même l'auteur, la licence et la date." }))),
       el("p", { class: "aide", texte: "Envoie le fichier en grand format (pas l'aperçu d'un site) : il faut un visage net d'au moins 150 pixels, sans autre joueur au premier plan, et une photo de moins de 2 ans, pas d'avant l'arrivée du joueur dans son équipe." }),
       bouton));
+  // une saisie commencée (galerie ouverte, joueur, crédit…) suspend le rechargement de l'écran :
+  // il reconstruisait le formulaire pendant le choix dans la galerie et effaçait tout (03/12/2026)
+  const enSaisie = () => (etat.saisiePhotos = true);
+  formulaire.addEventListener("click", (e) => { if (e.target.matches("input, select, textarea")) enSaisie(); });
+  formulaire.addEventListener("input", enSaisie);
+  formulaire.addEventListener("change", enSaisie);
+  return formulaire;
 }
 
 /** Les derniers envois, gardés ou refusés (avec la raison), et le lot en cours : son avancement
@@ -2258,6 +2265,7 @@ function blocEnvois(index) {
 
 async function ecranPhotos() {
   clearInterval(etat.minuterie);
+  etat.saisiePhotos = false;
   afficher(entete("Photos", "Chargement…", { retour: true }), el("p", { class: "aide", texte: "Chargement…" }));
   let index = { photos: [] };
   try { index = await (await contenu("photos/index.json")).json(); }
@@ -2318,7 +2326,7 @@ async function ecranPhotos() {
   // de faire des choix ou de préparer un envoi (on ne veut pas effacer sa saisie)
   if (Object.keys(envoyes).length || lireJSON(CLES.photosAjout, null)) {
     etat.minuterie = setInterval(() => {
-      if (!Object.keys(choix).length && !document.querySelector(".ph-noms")) ecranPhotos();
+      if (!etat.saisiePhotos && !document.hidden && !Object.keys(choix).length && !document.querySelector(".ph-noms")) ecranPhotos();
     }, 15000);
   }
 }
