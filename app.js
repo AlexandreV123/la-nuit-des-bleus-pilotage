@@ -1291,7 +1291,7 @@ function sectionVideo(nuit, v) {
         try { await navigator.clipboard.writeText(legende.value); toast("Légende copiée."); }
         catch { legende.select(); toast("Copie refusée : sélectionnez le texte à la main."); }
       } }, "Copier la légende")),
-    el("button", { class: "btn principal publier", onclick: publierVideo }, "Publier le Reel"),
+    el("button", { class: "btn principal publier", onclick: publierVideo }, v.bouton || "Publier le Reel"),
     marque);
 }
 
